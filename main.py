@@ -60,6 +60,11 @@ def obter_produto(id_produto):
     return dict(produto) if produto else None
 
 
+def formatar_moeda(valor):
+    valor_formatado = f"{valor:,.2f}".translate(str.maketrans({".": ",", ",": "."}))
+    return f"R$ {valor_formatado}"
+
+
 def aplicar_estilos(modo_escuro):
     if modo_escuro:
         fundo = "#17231d"
@@ -142,6 +147,23 @@ def aplicar_estilos(modo_escuro):
             color: #ffffff;
             font-weight: 650;
             transition: transform 140ms ease, filter 140ms ease, box-shadow 140ms ease;
+        }}
+        div.stButton > button p,
+        div[data-testid="stFormSubmitButton"] > button p {{
+            color: #ffffff !important;
+        }}
+        div.stButton > button:disabled,
+        div[data-testid="stFormSubmitButton"] > button:disabled {{
+            border: 1px solid {borda};
+            background: {superficie};
+            color: {texto_secundario};
+            box-shadow: none;
+            opacity: 1;
+            cursor: not-allowed;
+        }}
+        div.stButton > button:disabled p,
+        div[data-testid="stFormSubmitButton"] > button:disabled p {{
+            color: {texto_secundario} !important;
         }}
         div.stButton > button:hover, div[data-testid="stFormSubmitButton"] > button:hover {{
             filter: brightness(1.08);
@@ -485,7 +507,7 @@ def mostrar_produtos(tabela):
             "Produto": produto["nome"],
             "Categoria": produto["categoria"],
             "Unidades": produto["quantidade"],
-            "Preço unitário": f"R$ {produto['valor_unitario']:.2f}",
+            "Preço unitário": formatar_moeda(produto["valor_unitario"]),
         }
         for produto in tabela
     ]
@@ -549,7 +571,7 @@ def main():
         coluna1, coluna2, coluna3 = st.columns(3)
         coluna1.metric("🧺 Produtos cadastrados", len(produtos))
         coluna2.metric("📦 Unidades em estoque", quantidade_itens)
-        coluna3.metric("💰 Valor total do estoque", f"R$ {valor_estoque:,.2f}")
+        coluna3.metric("💰 Valor total do estoque", formatar_moeda(valor_estoque))
 
         if produtos:
             st.subheader("🥕 Produtos em estoque")
